@@ -208,7 +208,7 @@
 
                 <article class="project-card project-card--destaque" data-project-id="energia_sin" data-aos="fade-up">
                     <div class="project-card__midia">
-                        <img src="img/pj5-5.png" alt="Série de carga do SIN em 2025: carga real contra as previsões do modelo, com painel de erro" loading="lazy">
+                        <img src="img/pj5-5.png" alt="Carga diária do SIN em 2026: previsão a partir do clima do INMET contra a carga real do ONS" loading="lazy">
                     </div>
                     <div class="project-card__corpo">
                         <p class="selo-destaque">
@@ -218,13 +218,13 @@
                         <h3 class="t-card">Previsão de Carga de Energia por Região e do SIN</h3>
                         <p>
                             Modelo de Machine Learning que prevê a carga diária de energia dos subsistemas do SIN
-                            a partir de clima, calendário e consumo industrial — com teste automatizado que prova
-                            que a previsão não recicla a carga observada.
+                            só a partir de clima e calendário — sem nenhuma carga como entrada. Validado em 2026
+                            com os dados meteorológicos do INMET contra a carga real do ONS.
                         </p>
                         <div class="metricas">
-                            <div><b>96,2%</b><span>acurácia no SIN</span></div>
-                            <div><b>+41,2%</b><span>vs. baseline</span></div>
-                            <div><b>96</b><span>testes na CI</span></div>
+                            <div><b>95,5%</b><span>acurácia no SIN em 2026</span></div>
+                            <div><b>+50%</b><span>vs. baseline</span></div>
+                            <div><b>92</b><span>testes na CI</span></div>
                         </div>
                         <div class="project-card__chips">
                             <span class="chip">Python</span>
@@ -389,28 +389,28 @@
                     title: 'Previsão de Carga de Energia por Região e do SIN a partir do Clima',
                     image: 'img/pj5-1.png',
                     imageCaption: 'A relação que o modelo aprende, nas cinco regiões — azul são dias úteis, laranja fins de semana. O Sul tem curva em U, o Sudeste sobe acima de 22 °C e o Norte é quase plano, porque é dominado por carga eletrointensiva que não responde à temperatura.',
-                    description: 'Projeto de Machine Learning para previsão da carga diária de energia (MWmed) dos subsistemas do Sistema Interligado Nacional e do agregado nacional, integrando dados do ONS, séries meteorológicas do INMET e consumo industrial da EPE. O diferencial está na metodologia: os atributos são separados em grupos por classe de informação, e um teste de permutação mede quanto cada grupo realmente sustenta o resultado — provando que a previsão vem do clima e não da carga observada que serve de gabarito. Inclui interface em Streamlit, projeção anual em MWmed e TWh, 96 testes automatizados e integração contínua.',
+                    description: 'Projeto de Machine Learning que prevê a carga diária de energia (MWmed) dos quatro subsistemas do Sistema Interligado Nacional e do agregado nacional usando apenas clima e calendário. Nenhuma carga observada entra como variável de entrada — nem a de ontem, nem a do ano anterior, nem o consumo industrial, que é parte da própria carga. Os dados vêm do ONS (carga, usada só como gabarito) e de mais de 500 estações horárias do INMET. Treinado em 2024, o modelo foi validado fora da amostra em 2026: alimentado só com o clima medido pelo INMET, acertou 95,5% da carga diária do SIN. Inclui interface em Streamlit, projeção anual em MWmed e TWh a partir de dados meteorológicos, 92 testes automatizados e integração contínua.',
                     highlights: [
-                        '<strong>Metodologia Explícita Contra Contaminação de Dados:</strong> os atributos são separados em quatro grupos (calendário, clima, industrial e autoregressivo) e apenas o último toca a carga observada. O modo climático o exclui por completo, tornando a contaminação impossível por construção — garantia verificada por teste automatizado, não apenas afirmada.',
-                        '<strong>Teste de Contaminação por Permutação:</strong> cada grupo de atributos é embaralhado e o estrago no erro é medido. O resultado de +0,0% ao embaralhar o grupo autoregressivo é a prova mecânica de que a previsão climática não lê carga observada; a piora de 49% a 89% ao embaralhar o clima mostra que ela depende dele de verdade.',
-                        '<strong>Três Modos de Previsão com Classes de Informação Distintas:</strong> <code>climatico</code> (sem nenhuma carga observada), <code>delta_d1</code> (operacional de um dia à frente, usando a carga de ontem) e <code>delta_recursivo</code> (horizonte longo, realimentando as próprias previsões). Modos que recebem informações diferentes não são comparáveis entre si, e o projeto trata isso explicitamente.',
-                        '<strong>Baselines Separados por Classe de Informação:</strong> um modelo que não lê a carga do ano de teste não é cobrado contra um baseline que lê. Modelos climáticos competem com média histórica e climatologia; modelos operacionais competem com persistência e semana anterior.',
-                        '<strong>Decomposição para Contornar a Limitação do XGBoost:</strong> como árvores não extrapolam além do intervalo do alvo visto no treino, a carga é decomposta em nível (industrial) + resposta climática — regressão linear para o patamar, que extrapola, e XGBoost sobre o resíduo estacionário.',
-                        '<strong>Integração de Consumo Industrial da EPE:</strong> o Norte é dominado por carga eletrointensiva que não responde a temperatura, e um modelo puramente climático chegava a R² negativo em horizonte longo. A série industrial mensal, defasada em dois meses para respeitar o atraso real de publicação, resolveu o caso — no Norte, embaralhar a variável industrial piora o erro em 46,8%, quase tanto quanto embaralhar o clima.',
-                        '<strong>Agregação do SIN com Clima Ponderado por Carga:</strong> o Sistema Interligado Nacional não existe como linha no arquivo do ONS, sendo derivado dos quatro subsistemas. Carga e patamar industrial somam; o clima é média ponderada pela participação na carga de um ano fixo e passado — média simples daria ao Norte (7 GW) o mesmo peso do Sudeste (45 GW), e ponderar pela carga corrente vazaria o alvo.',
-                        '<strong>Projeção Anual em MWmed e TWh:</strong> gera a carga média do ano inteiro e a energia projetada, por região e para o SIN, a partir da climatologia histórica ou de um clima informado. Em backtest de 2025, a soma dos quatro subsistemas errou apenas −1,6% na média anual.',
-                        '<strong>Interface Gráfica em Streamlit:</strong> cinco abas — simulador de cenário com decomposição entre nível de base e resposta climática, curva de resposta térmica sobreposta aos dias observados, projeção anual, previsão em lote e painel de desempenho. Nenhum campo pede carga observada, então previsões feitas pela interface não podem ser contaminadas.',
-                        '<strong>Entrada Tolerante em CSV e Excel:</strong> absorve as variações de uma planilha real — separador ponto e vírgula, vírgula decimal, codificação latin-1, nomes de coluna em português corrente e região por extenso ou sigla. Arquivo que cobre só parte do período é completado pela climatologia histórica, com marcação de origem em cada linha para distinguir o que veio do usuário do que foi estimado.',
-                        '<strong>Pipeline Reprodutível de Ponta a Ponta:</strong> seis scripts numerados, da coleta nas fontes oficiais à projeção anual. Nenhum dado é versionado — os cerca de 195 MB de arquivos brutos são baixados pelo próprio pipeline, mantendo o repositório enxuto e todo mundo trabalhando sobre os originais.',
-                        '<strong>Qualidade Verificada:</strong> 96 testes automatizados, dos quais 65 rodam sem nenhum dado baixado, com integração contínua no GitHub Actions cobrindo Python 3.12, 3.13 e 3.14.'
+                        '<strong>Zero Carga como Entrada, Garantido por Teste:</strong> as únicas variáveis do modelo são calendário e clima. Testes automatizados alteram e zeram a carga observada e verificam que nem as variáveis nem a previsão mudam — a ausência de vazamento é uma propriedade verificada, não uma promessa.',
+                        '<strong>Auditoria de Vazamentos:</strong> a revisão do projeto encontrou e removeu quatro fontes de contaminação — modelos que usavam a carga de ontem (um deles semeado com dias reais do ano de teste), o consumo industrial da EPE com dados do próprio ano previsto, uma climatologia que continha o clima do ano projetado e um descompasso entre o cálculo de atributos no treino e na previsão.',
+                        '<strong>Validação Fora da Amostra em 2026:</strong> o modelo treinado em 2024 recebeu apenas os dados meteorológicos do INMET de 2026 e foi comparado depois com a carga real do ONS em 334 dias: 95,5% de acurácia diária no SIN e 96,6% no Sudeste/Centro-Oeste.',
+                        '<strong>Teste de Contaminação por Permutação:</strong> embaralhar as variáveis de clima piora o erro em 55% a 114% fora do Norte — prova de que a previsão depende do clima de verdade, e não só do calendário.',
+                        '<strong>Engenharia de Atributos Fisicamente Fundamentada:</strong> graus-dia de refrigeração e aquecimento calculados estação por estação antes da média regional (a função é não linear, e promediar antes apagaria as estações quentes), horas acima de 26 °C, inércia térmica de três dias e sazonalidade circular por seno e cosseno.',
+                        '<strong>Decomposição Interpretável:</strong> a carga é decomposta em nível base (a média do treino) mais resposta climática (XGBoost sobre clima e calendário). A interface mostra, para cada dia, quanto o clima soma ou tira da carga.',
+                        '<strong>Agregação do SIN com Clima Ponderado por Carga:</strong> o Sistema Interligado Nacional não existe como linha no arquivo do ONS e é derivado dos quatro subsistemas. O clima nacional é média ponderada pela participação de cada região num ano fixo e passado — média simples daria ao Norte (cerca de 10% da carga) o mesmo peso do Sudeste (cerca de 56%).',
+                        '<strong>Previsão a Partir de Dados Meteorológicos:</strong> a projeção anual lê direto os arquivos do INMET de um ano — pela interface ou por linha de comando — e completa os dias ainda não publicados com a climatologia dos anos anteriores.',
+                        '<strong>Interface Gráfica em Streamlit:</strong> cinco abas — simulador de cenário, curva de resposta térmica sobreposta aos dias observados, projeção anual, previsão em lote por CSV ou Excel e painel de desempenho. Nenhum campo pede carga observada.',
+                        '<strong>Entrada Tolerante em CSV e Excel:</strong> absorve as variações de uma planilha real — separador ponto e vírgula, vírgula decimal, codificação latin-1, nomes de coluna em português corrente e região por extenso ou sigla. Períodos incompletos são completados pela climatologia, com a origem de cada linha marcada.',
+                        '<strong>Pipeline Reprodutível de Ponta a Ponta:</strong> seis scripts numerados, da coleta nas fontes oficiais à projeção anual. Nenhum dado é versionado — os arquivos brutos são baixados pelo próprio pipeline.',
+                        '<strong>Qualidade Verificada:</strong> 92 testes automatizados, com integração contínua no GitHub Actions cobrindo Python 3.12, 3.13 e 3.14.'
                     ],
                     tools: ['Python', 'Pandas', 'NumPy', 'PyArrow', 'XGBoost', 'Scikit-learn', 'Joblib', 'Streamlit', 'Matplotlib', 'openpyxl', 'Holidays', 'Pytest', 'GitHub Actions', 'Git'],
-                    challenge: 'Em previsão de carga, é fácil produzir métricas excelentes sem que o modelo tenha aprendido nada de útil. Atributos derivados da própria série — carga do dia anterior, médias móveis, consumo setorial do mês corrente — carregam parte da resposta, e um R² alto pode refletir apenas a inércia da série, não capacidade preditiva. O desafio central foi construir uma solução capaz de provar que a previsão está apoiada no clima, e não no gabarito, mantendo desempenho útil em regiões com comportamentos muito distintos: o Sul tem curva de resposta em U, o Sudeste sobe acima de 22 °C, e o Norte é quase indiferente à temperatura.',
-                    solution: 'O projeto foi reconstruído em torno da separação de atributos por grupo de informação, com um modo de previsão que exclui por completo qualquer variável autoregressiva e um teste de permutação que mede, por região, quanto cada grupo realmente sustenta o resultado. As médias móveis passaram a usar defasagem explícita para nunca conter o dia previsto, e a série industrial da EPE entrou defasada em dois meses, replicando o atraso real de publicação. A carga foi decomposta em patamar industrial mais resposta climática, contornando a incapacidade do XGBoost de extrapolar, o que resolveu o Norte — antes com R² negativo em horizonte longo. Sobre essa base foram construídos o agregado nacional com clima ponderado por carga, a projeção anual em MWmed e TWh, e uma interface em Streamlit que aceita CSV e Excel e completa períodos incompletos com climatologia histórica. Todo o conjunto é sustentado por 96 testes automatizados e integração contínua em três versões de Python.',
+                    challenge: 'Em previsão de carga, é fácil produzir métricas excelentes sem que o modelo tenha aprendido nada útil. Variáveis derivadas da própria série — carga do dia anterior, médias móveis, consumo setorial do mês — carregam parte da resposta, e uma acurácia alta pode refletir apenas a inércia da série. O desafio foi construir um modelo que responda "quanto esta região gasta com este clima" sem nenhuma carga como entrada, e provar isso, mantendo desempenho útil em regiões muito diferentes: o Sul tem resposta em U, o Sudeste sobe acima de 22 °C e o Norte é quase indiferente à temperatura.',
+                    solution: 'O projeto passou por uma auditoria de vazamentos que eliminou toda variável derivada de carga: os modos que usavam a carga de ontem, o consumo industrial da EPE e uma climatologia que continha o ano projetado. O modelo final usa só calendário e clima, com a carga decomposta em nível base mais resposta climática. A auditoria também encontrou um descompasso entre o cálculo de atributos no treino e na previsão — os graus-dia eram recalculados sobre a média regional —, que piorava o erro do Sul de 4,8% para 6,0% fora da avaliação; corrigido, os dois caminhos passaram a dar o mesmo resultado. Tirar a carga das entradas melhorou Sul e Sudeste e manteve Nordeste e SIN no mesmo patamar. Sobre essa base vieram a projeção anual a partir dos dados meteorológicos do INMET, a interface em Streamlit e a validação fora da amostra em 2026.',
                     solutionFigure: {
                         src: 'img/pj5-6.png',
-                        alt: 'Diagrama do pipeline: fontes públicas, coleta, atributos por grupo, modelos, decomposição, avaliação com garantias, saídas e interface Streamlit',
-                        caption: 'O pipeline, das fontes oficiais à interface. A seta em vermelho é o ponto central da metodologia: o modo climático exclui o grupo autoregressivo inteiro, e é essa exclusão que torna a contaminação impossível por construção — não uma promessa, uma propriedade do desenho.'
+                        alt: 'Diagrama do pipeline: fontes públicas, coleta, atributos de calendário e clima, modelo, decomposição, avaliação com garantias, saídas e interface Streamlit',
+                        caption: 'O pipeline, das fontes oficiais à interface. A seta em vermelho é o ponto central da metodologia: nenhuma carga entra como variável de entrada — a carga do ONS aparece só como gabarito do treino.'
                     },
                     gallery: {
                         title: 'A Interface',
@@ -419,88 +419,92 @@
                             {
                                 src: 'img/pj5-2.png',
                                 alt: 'Aba Simulador da interface, mostrando carga prevista decomposta em nível de base e resposta climática',
-                                caption: '<strong>Simulador.</strong> A carga prevista é decomposta entre nível de base — o patamar industrial — e resposta climática, com o histórico da mesma época do ano como referência. Aqui, um domingo de fevereiro no Sul: 10.994 MWmed, sendo −3.516 de resposta climática.'
+                                caption: '<strong>Simulador.</strong> A carga prevista é decomposta entre nível de base e resposta climática, com o histórico da mesma época do ano como referência. Aqui, uma terça-feira quente de fevereiro no Sudeste/Centro-Oeste: 51.209 MWmed, sendo +6.754 de resposta climática.'
                             },
                             {
                                 src: 'img/pj5-3.png',
                                 alt: 'Aba Resposta térmica da interface, com a curva do modelo sobreposta aos dias observados no Sul',
-                                caption: '<strong>Resposta térmica.</strong> A curva que o modelo aprendeu, sobreposta aos dias realmente observados. No Sul, varrer toda a faixa de temperatura da região move a carga em 3.173 MWmed — 27% da média. É a sensibilidade climática do subsistema, medida em vez de suposta.'
+                                caption: '<strong>Resposta térmica.</strong> A curva que o modelo aprendeu, sobreposta aos dias realmente observados. No Sul, a carga dispara acima de 20 °C, e varrer a faixa de temperatura move a carga em 5.110 MWmed — 36% da média.'
                             },
                             {
                                 src: 'img/pj5-4.png',
-                                alt: 'Aba Projeção anual da interface, com carga média do ano, energia em TWh e indicadores por região',
-                                caption: '<strong>Projeção anual.</strong> Carga média do ano, energia em TWh e indicadores por região, a partir da climatologia histórica ou de um clima informado. As outras duas abas — previsão em lote por CSV/Excel e painel de desempenho — não estão ilustradas aqui.'
+                                alt: 'Aba Projeção anual da interface com dados meteorológicos do INMET de 2026: carga média, energia em TWh, indicadores por região e série diária',
+                                caption: '<strong>Projeção anual a partir do INMET.</strong> Com os dados meteorológicos medidos de 2026, o modelo projeta 78.079 MWmed de carga média e 684 TWh de energia no SIN, por região, com a série diária e o perfil mensal.'
+                            },
+                            {
+                                src: 'img/pj5-7.png',
+                                alt: 'Aba Desempenho do modelo, com acurácia por região e teste de contaminação',
+                                caption: '<strong>Desempenho.</strong> Acurácia por região no teste de 2025 e o teste de contaminação: quanto o erro piora ao embaralhar clima ou calendário.'
                             }
                         ]
                     },
                     results: [
                         {
-                            caption: 'Erro médio absoluto (MAE) em MWmed. Treino em 2024, teste em 2025 — 365 dias, 5 regiões. O ganho é medido contra o melhor baseline da <em>mesma</em> classe de informação: um modelo que não lê a carga do ano de teste não é comparado com um que lê.',
-                            headers: ['Região', 'climatico', 'ganho', 'delta_d1', 'ganho'],
+                            caption: 'Teste em 2025, com treino em 2024 — 365 dias, 5 regiões. Erro médio absoluto (MAE) em MWmed. O ganho é medido contra o melhor baseline que, como o modelo, não lê nenhuma carga do ano de teste (média do treino ou climatologia de carga).',
+                            headers: ['Região', 'MAE', 'Acurácia', 'Ganho vs. baseline'],
                             rows: [
-                                ['Norte', '251,9', '+55,6%', '150,6', '+27,5%'],
-                                ['Nordeste', '431,0', '+39,8%', '225,1', '+47,2%'],
-                                ['Sul', '711,8', '+52,1%', '389,0', '+55,7%'],
-                                ['Sudeste/C-Oeste', '1.724,0', '+49,1%', '817,8', '+61,4%'],
-                                { cells: ['SIN (nacional)', '3.112,0', '+41,2%', '1.285,6', '+53,1%'], highlight: true }
+                                ['Norte', '641,9', '92,35%', '−13,1%'],
+                                ['Nordeste', '436,1', '96,78%', '+39,1%'],
+                                ['Sul', '673,1', '95,23%', '+54,7%'],
+                                ['Sudeste/C-Oeste', '1.463,2', '96,81%', '+56,8%'],
+                                { cells: ['SIN (nacional)', '2.631,2', '96,82%', '+50,3%'], highlight: true }
                             ],
-                            note: '<code>climatico</code> não usa nenhuma carga observada — contaminação impossível. <code>delta_d1</code> é operacional de um dia à frente e usa a carga de ontem. Acurácia (100 − MAPE) ponderada pela carga: 96,19% no modo climático e 98,01% no delta_d1 — mas o que separa modelo de baseline aqui é o ganho, não o MAPE puro, porque a série de carga tem um piso grande e estável.'
+                            note: 'Acurácia = 100 − MAPE. O Norte fica abaixo do baseline: sua carga é dominada por eletrointensivos e quase não responde ao clima — o resultado justo, mostrado em vez de escondido.'
                         },
                         {
-                            caption: 'Teste de contaminação no modo climático: piora do MAE ao embaralhar cada grupo de atributos. É o número mais forte do projeto — +0,0% em autoregressivo é a prova mecânica de que o modo não usa carga observada, e +49% a +89% em clima mostra que a previsão depende dele de verdade.',
-                            headers: ['Região', 'clima', 'industrial', 'calendário', 'autoregressivo'],
+                            caption: 'Validação fora da amostra em 2026: o modelo treinado em 2024 recebeu só os dados meteorológicos do INMET (jan–nov) e foi comparado com a carga real do ONS em 334 dias.',
+                            headers: ['Região', 'Viés', 'Acurácia diária'],
                             rows: [
-                                ['Norte', '+49,6%', '+46,8%', '+38,0%', '+0,0%'],
-                                ['Nordeste', '+61,0%', '+0,3%', '+68,0%', '+0,0%'],
-                                ['Sul', '+70,8%', '+17,9%', '+118,9%', '+0,0%'],
-                                ['Sudeste/C-Oeste', '+89,2%', '+0,6%', '+78,1%', '+0,0%']
+                                ['Sudeste/C-Oeste', '−1,8%', '96,6%'],
+                                ['Sul', '−5,4%', '93,8%'],
+                                ['Nordeste', '−6,1%', '93,9%'],
+                                ['Norte', '−12,1%', '88,0%'],
+                                { cells: ['SIN (nacional)', '−4,3%', '95,5%'], highlight: true }
                             ],
-                            note: 'O Norte é a única região onde a carga industrial pesa quase tanto quanto o clima — reflexo da carga eletrointensiva que não responde a temperatura.'
+                            note: 'O viés negativo é o crescimento da carga entre 2024 e 2026, que um modelo sem nenhuma carga como entrada não tem como ver.'
                         },
                         {
-                            caption: 'Projeção anual — backtest de 2025. Carga média do ano em MWmed, projetada com o clima real, contra o observado.',
-                            headers: ['Região', 'Projetado', 'Observado', 'Erro'],
+                            caption: 'Teste de contaminação em 2025: piora do MAE ao embaralhar cada grupo de variáveis. Piora alta no clima prova que a previsão depende dele de verdade.',
+                            headers: ['Região', 'clima', 'calendário'],
                             rows: [
-                                ['Norte', '8.441', '8.312', '+1,6%'],
-                                ['Nordeste', '12.945', '13.267', '−2,4%'],
-                                ['Sul', '13.184', '13.804', '−4,5%'],
-                                ['Sudeste/C-Oeste', '43.726', '44.226', '−1,1%'],
-                                ['SIN (modelo dedicado)', '75.980', '79.609', '−4,6%'],
-                                { cells: ['SIN (soma dos 4)', '78.296', '79.609', '−1,6%'], highlight: true }
+                                ['Norte', '+0,3%', '+5,5%'],
+                                ['Nordeste', '+54,9%', '+61,1%'],
+                                ['Sul', '+87,0%', '+124,3%'],
+                                ['Sudeste/C-Oeste', '+113,5%', '+98,0%'],
+                                ['SIN (nacional)', '+75,9%', '+104,4%']
                             ],
-                            note: 'Energia do SIN: 665,6 TWh projetado contra 697,4 TWh real.'
+                            note: 'No Norte, nem o clima nem o calendário explicam a carga — falta uma variável exógena, como atividade industrial projetada, para modelá-lo de forma justa.'
                         }
                     ],
                     resultsFigure: {
                         src: 'img/pj5-5.png',
-                        alt: 'Série diária de carga do SIN em 2025: carga real contra as previsões dos três modos, com painel de erro abaixo',
-                        caption: 'A carga real do SIN em 2025 contra as previsões dos três modos, com o erro no painel de baixo. A subestimação sistemática do pico de verão fica visível — o modelo foi treinado apenas em 2024 e não viu o crescimento do ano seguinte. Ficou no portfólio em vez de ser escondida.'
+                        alt: 'Carga diária do SIN em 2026: previsão a partir do clima do INMET contra a carga real do ONS',
+                        caption: 'A carga diária do SIN em 2026 contra a previsão feita só com o clima medido pelo INMET. O modelo acompanha os picos de calor e as quedas de fim de semana; a distância constante entre as curvas é o crescimento de carga que ele não vê por construção.'
                     },
                     stats: [
-                        { value: '3', label: 'Fontes de dados (ONS, INMET, EPE)' },
+                        { value: '2', label: 'Fontes de dados (ONS e INMET)' },
                         { value: '5', label: 'Regiões modeladas (4 subsistemas + SIN)' },
-                        { value: '3', label: 'Modos de previsão' },
-                        { value: '27', label: 'Atributos, em 4 grupos' },
-                        { value: '~1.100', label: 'Arquivos horários de estações' },
-                        { value: '~195 MB', label: 'Volume bruto por par de anos' },
-                        { value: '96', label: 'Testes automatizados (65 sem dados)' },
-                        { value: '3.12 – 3.14', label: 'Versões de Python na CI — verde' }
+                        { value: '0', label: 'Variáveis de carga como entrada' },
+                        { value: '22', label: 'Atributos de calendário e clima' },
+                        { value: '+500', label: 'Estações meteorológicas horárias' },
+                        { value: '95,5%', label: 'Acurácia diária no SIN em 2026' },
+                        { value: '92', label: 'Testes automatizados' },
+                        { value: '3.12 – 3.14', label: 'Versões de Python na CI' }
                     ],
                     notes: {
                         title: 'Notas de Honestidade Analítica',
                         intro: 'Três resultados que contrariam a intuição e ficaram registrados em vez de escondidos.',
                         items: [
-                            'Somar as previsões dos quatro subsistemas é mais preciso que o modelo dedicado do SIN — MAE de 2.486,1 contra 3.112,0, uma melhora de 20%. Os erros regionais são parcialmente independentes e se cancelam no agregado. Os dois caminhos ficam disponíveis e a interface sinaliza a diferença.',
-                            'Na média anual, o clima quase não importa. Projetar 2025 com o clima observado deu praticamente o mesmo que projetar com a climatologia (−4,6% contra −3,8% no SIN), porque as anomalias de temperatura se compensam ao longo de 365 dias. O clima explica a variação diária; o total do ano é governado pelo patamar industrial e pelo crescimento da carga.',
-                            'O modelo subestima 2025 de forma sistemática, por ter sido treinado apenas em 2024 e não ter visto o crescimento do ano seguinte. Ampliar a janela de treino é o próximo passo natural.'
+                            'Tirar a carga das entradas melhorou o modelo em Sul e Sudeste e manteve Nordeste e SIN no mesmo patamar. Só o Norte piorou (acurácia de cerca de 97% para 92%): o resultado antigo vinha do consumo industrial observado, que é parte da própria carga. A versão anterior parecia melhor — e era menos honesta.',
+                            'Na média anual, o clima quase não importa. Projetar 2025 com o clima observado ou com a climatologia de 2024 deu resultados próximos (−2,7% e −1,8% no SIN), porque as anomalias de temperatura se compensam ao longo de 365 dias. O clima explica a variação diária; o total do ano é governado pelo crescimento da carga.',
+                            'O modelo subestima de forma sistemática, e o viés cresce com a distância do treino: cerca de −3% em 2025 e −4% em 2026 no SIN. Retreinar com o ano mais recente reduz esse viés sem usar carga como entrada — a carga continua apenas como gabarito.'
                         ]
                     },
                     repo: { url: 'https://github.com/Omateuso/ML_ENERGIA', label: 'Ver código no GitHub' },
                     license: 'MIT',
                     sources: [
                         { name: 'ONS — Carga de energia', url: 'https://dados.ons.org.br/dataset/carga-energia' },
-                        { name: 'INMET — Dados históricos', url: 'https://portal.inmet.gov.br/dadoshistoricos' },
-                        { name: 'EPE — Consumo de energia elétrica', url: 'https://www.epe.gov.br/pt/publicacoes-dados-abertos/publicacoes/consumo-de-energia-eletrica' }
+                        { name: 'INMET — Dados históricos', url: 'https://portal.inmet.gov.br/dadoshistoricos' }
                     ]
                 },
                 vendas: {
